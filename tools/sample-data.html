@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deckademy: make the sample accounts</title>
+  <style>
+    body { max-width: 640px; margin: 40px auto; padding: 0 20px; font: 16px/1.5 system-ui, sans-serif; color: #E8EDF4; background: #0C1118; }
+    h1 { font-size: 1.4rem; }
+    button { padding: 12px 18px; font: 700 1rem system-ui; color: #0F1B2D; background: #E8EDF4; border: 0; border-radius: 12px; cursor: pointer; }
+    button:disabled { opacity: 0.5; }
+    code { padding: 1px 5px; background: #1C2632; border-radius: 5px; }
+    table { border-collapse: collapse; margin: 12px 0; }
+    td, th { padding: 6px 12px; text-align: left; border-bottom: 1px solid #2a3644; }
+    #out { margin-top: 16px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Make the sample accounts</h1>
+  <p>Hackathon rule: sample data only. This writes four made-up accounts with six weeks of study, tests, papers read for weak spots, ticked topics, quiz scores and a calendar, dated from today. Run it again on the day of the demo so the dates are fresh. It overwrites only these four accounts.</p>
+  <table>
+    <tr><th>Username</th><th>Kind</th><th>Log in at</th></tr>
+    <tr><td><code>sample_aisha</code></td><td>Student, improving</td><td>Main log-in page</td></tr>
+    <tr><td><code>sample_ben</code></td><td>Student, slipping a little</td><td>Main log-in page</td></tr>
+    <tr><td><code>sample_parent</code></td><td>Parent of sample_aisha</td><td>Parent or teacher page</td></tr>
+    <tr><td><code>sample_teacher</code></td><td>Teacher of both</td><td>Parent or teacher page</td></tr>
+  </table>
+  <p>Password for all four: <code>sample123</code></p>
+  <button type="button" id="go">Make the sample accounts</button>
+  <p id="out" role="status"></p>
+
+  <script src="../js/curriculum.js"></script>
+  <script src="../js/notes/_core.js"></script>
+  <script src="../js/notes/al-accounting.js"></script>
+  <script src="../js/notes/al-business.js"></script>
+  <script src="../js/notes/al-chem-inorganic.js"></script>
+  <script src="../js/notes/al-chem-organic.js"></script>
+  <script src="../js/notes/al-chem-physical.js"></script>
+  <script src="../js/notes/al-cs.js"></script>
+  <script src="../js/notes/al-econ.js"></script>
+  <script src="../js/notes/al-math-pure.js"></script>
+  <script src="../js/notes/al-math-stats.js"></script>
+  <script src="../js/notes/al-phys-a2.js"></script>
+  <script src="../js/notes/al-phys-as.js"></script>
+  <script src="../js/notes/al-psych.js"></script>
+  <script src="../js/notes/o-chemistry.js"></script>
+  <script src="../js/notes/o-cs.js"></script>
+  <script src="../js/notes/o-humanities.js"></script>
+  <script src="../js/notes/o-languages.js"></script>
+  <script src="../js/notes/o-maths.js"></script>
+  <script src="../js/notes/o-physics.js"></script>
+  <script src="../js/vendor/supabase.js"></script>
+  <script src="../js/cloud.js"></script>
+  <script src="../js/sample.js"></script>
+  <script>
+    document.getElementById('go').addEventListener('click', async (e) => {
+      const out = document.getElementById('out');
+      e.target.disabled = true;
+      out.textContent = 'Writing…';
+      try {
+        const rows = await StudyApp.sample.build();
+        const db = window.supabase.createClient(StudyApp.cloud.url, StudyApp.cloud.key);
+        for (const key of Object.keys(rows)) {
+          const { error } = await db.from('app_storage').upsert({ key, value: rows[key] }, { onConflict: 'key' });
+          if (error) throw error;
+        }
+        out.textContent = 'Done. Log in as sample_aisha (password sample123) on the main page, and as sample_parent or sample_teacher on the parent and teacher page.';
+      } catch (err) {
+        out.textContent = 'That did not work: ' + (err.message || err) + '. Check the internet connection, and that the page is opened from a web address (localhost or Render).';
+      }
+      e.target.disabled = false;
+    });
+  </script>
+</body>
+</html>
